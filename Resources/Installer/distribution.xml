@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<installer-gui-script minSpecVersion="2">
+    <title>Tinsel</title>
+    <welcome file="welcome.html" mime-type="text/html"/>
+    <conclusion file="conclusion.html" mime-type="text/html"/>
+    <options customize="never" require-scripts="false" rootVolumeOnly="true" hostArchitectures="arm64,x86_64"/>
+    <!-- Installs for the person using the Mac, in their own Applications folder: no password needed. -->
+    <domains enable_anywhere="false" enable_currentUserHome="true" enable_localSystem="false"/>
+    <volume-check>
+        <allowed-os-versions><os-version min="14.0"/></allowed-os-versions>
+    </volume-check>
+    <choices-outline><line choice="tinsel"/></choices-outline>
+    <choice id="tinsel" title="Tinsel"><pkg-ref id="app.tinsel.mac.setup"/></choice>
+    <pkg-ref id="app.tinsel.mac.setup" version="__VERSION__">Tinsel.pkg</pkg-ref>
+</installer-gui-script>

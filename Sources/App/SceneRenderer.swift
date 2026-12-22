@@ -167,7 +167,7 @@ final class SceneRenderer {
     private func upload(_ image: CGImage) -> MTLTexture? {
         let d = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm, width: image.width, height: image.height, mipmapped: false)
         d.usage = .shaderRead
-        d.storageMode = .shared
+        d.storageMode = storage
         guard let texture = device.makeTexture(descriptor: d), let data = image.dataProvider?.data, let bytes = CFDataGetBytePtr(data) else { return nil }
         texture.replace(region: MTLRegionMake2D(0, 0, image.width, image.height), mipmapLevel: 0, withBytes: bytes, bytesPerRow: image.bytesPerRow)
         return texture
@@ -324,6 +324,10 @@ final class SceneRenderer {
         sprites(3, depth: 1)
         sprites(4, depth: 1.25)
         encoder.endEncoding()
+        if wait, texture.storageMode == .managed, let copy = commands.makeBlitCommandEncoder() {
+            copy.synchronize(resource: texture)
+            copy.endEncoding()
+        }
         present?(commands)
         commands.commit()
         if wait { commands.waitUntilCompleted() }
@@ -417,7 +421,7 @@ final class SceneRenderer {
         let w = Int(part.width * scale), h = Int(part.height * scale)
         let d = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm, width: w, height: h, mipmapped: false)
         d.usage = [.renderTarget, .shaderRead]
-        d.storageMode = .shared
+        d.storageMode = storage
         guard let texture = device.makeTexture(descriptor: d) else { return nil }
         draw(to: texture, region: region, snow: snow, wait: true)
         var bytes = [UInt8](repeating: 0, count: w * h * 4)
@@ -429,6 +433,9 @@ final class SceneRenderer {
     }
 
     var metalDevice: MTLDevice { device }
+
+    /// Intel Macs can't share pictures between the processor and the graphics chip.
+    private var storage: MTLStorageMode { device.supportsFamily(.apple1) ? .shared : .managed }
 
     private static let shaders = """
     #include <metal_stdlib>

@@ -1,0 +1,4 @@
+#!/bin/bash
+# Close a copy that is already running, so two don't snow at once.
+pkill -U "$(id -u)" -f "/Tinsel\.app/Contents/MacOS/Tinsel$" 2>/dev/null
+exit 0

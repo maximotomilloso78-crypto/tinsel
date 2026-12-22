@@ -3,6 +3,7 @@
 #
 #   ./build.sh            build into ./build
 #   ./build.sh install    build, copy to /Applications and start it
+#   ./build.sh setup      make build/Tinsel-Setup.pkg, the double-click installer
 #   ./build.sh previews   draw the scene into ./docs
 #   ./build.sh icon       redraw Resources/AppIcon.icns
 #   ./build.sh clean      remove ./build
@@ -96,6 +97,32 @@ install_app() {
   echo "✓ Installed. Look for the snowflake in the menu bar."
 }
 
+# The setup file people download. It works on Apple silicon and Intel Macs.
+setup() {
+  ARCHS="arm64 x86_64"
+  build
+  echo "→ Making the setup file"
+  local work="$BUILD_DIR/setup" parts="Resources/Installer"
+  rm -rf "$work" && mkdir -p "$work/root" "$work/resources"
+  ditto --norsrc --noextattr "$APP" "$work/root/$APP_NAME.app"
+  cp "$parts/welcome.html" "$parts/conclusion.html" "$work/resources/"
+  sed -e "s/__VERSION__/$VERSION/g" "$parts/distribution.xml" > "$work/distribution.xml"
+  # Always install into the Applications folder, even if another copy is somewhere else.
+  pkgbuild --quiet --analyze --root "$work/root" "$work/parts.plist"
+  plutil -replace 0.BundleIsRelocatable -bool NO "$work/parts.plist"
+  plutil -replace 0.BundleIsVersionChecked -bool NO "$work/parts.plist"
+  pkgbuild --quiet --root "$work/root" --component-plist "$work/parts.plist" --scripts "$parts/scripts" \
+    --identifier "$BUNDLE_ID.setup" --version "$VERSION" --install-location /Applications "$work/$APP_NAME.pkg"
+  productbuild --quiet --distribution "$work/distribution.xml" --resources "$work/resources" \
+    --package-path "$work" "$work/named.pkg"
+  # Pack it again without file owners, which would include the name of whoever built it.
+  local out="$PWD/$BUILD_DIR/$APP_NAME-Setup.pkg"
+  mkdir -p "$work/open" && rm -f "$out"
+  (cd "$work/open" && xar -xf ../named.pkg && xar --distribution --compression=none -cf "$out" *)
+  rm -rf "$work"
+  echo "✓ $BUILD_DIR/$APP_NAME-Setup.pkg"
+}
+
 previews() {
   echo "→ Drawing previews"
   compile "$BUILD_DIR/render-previews" -- Sources/App/*.swift
@@ -115,8 +142,9 @@ icon() {
 case "${1:-build}" in
   build) build ;;
   install) install_app ;;
+  setup) setup ;;
   previews) previews ;;
   icon) icon ;;
   clean) rm -rf "$BUILD_DIR" ;;
-  *) echo "usage: $0 [build|install|previews|icon|clean]" >&2; exit 1 ;;
+  *) echo "usage: $0 [build|install|setup|previews|icon|clean]" >&2; exit 1 ;;
 esac

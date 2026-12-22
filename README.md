@@ -10,6 +10,11 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/maximotomilloso78-crypto/tinsel/releases/latest/download/Tinsel-Setup.pkg"><img src="https://img.shields.io/badge/Download_for_macOS-111111?style=for-the-badge&logo=apple&logoColor=white" alt="Download for macOS"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/maximotomilloso78-crypto/tinsel/releases/latest"><img src="https://img.shields.io/github/v/release/maximotomilloso78-crypto/tinsel?label=version&color=111111" alt="Latest version"></a>
   <img src="https://img.shields.io/badge/macOS-14%2B-111111" alt="macOS 14 or later">
   <img src="https://img.shields.io/badge/Swift-111111?logo=swift&logoColor=white" alt="Written in Swift">
   <img src="https://img.shields.io/badge/price-free-2ea44f" alt="Free">
@@ -58,8 +63,25 @@ and never watches the keyboard.
 
 ## Install
 
-You need a Mac with macOS 14 or later and Apple's Command Line Tools (`xcode-select --install`).
-It was made and tested on macOS 26.
+You need a Mac with macOS 14 or later, Apple silicon or Intel. It was tested on macOS 26 with
+Apple silicon.
+
+### Download
+
+1. Download **[Tinsel-Setup.pkg](https://github.com/maximotomilloso78-crypto/tinsel/releases/latest/download/Tinsel-Setup.pkg)**
+   and double-click it.
+2. macOS says it can't check the file, because Tinsel is a free project without a paid Apple
+   developer account. Click **Done**, then open **System Settings → Privacy & Security**, scroll
+   down and click **Open Anyway**. macOS may ask for your password or Touch ID to confirm.
+   (On macOS 14, right-click the file and choose **Open** instead.)
+3. Click through the installer. Tinsel opens by itself when it's done.
+
+The installer needs no password of its own: it puts Tinsel in the Applications folder inside your
+home folder, just for you.
+
+### Build it yourself
+
+With Apple's Command Line Tools (`xcode-select --install`):
 
 ```bash
 git clone https://github.com/maximotomilloso78-crypto/tinsel.git
@@ -67,11 +89,14 @@ cd tinsel
 ./build.sh install
 ```
 
-This builds the app on your Mac, copies it to Applications and opens it. Other commands:
-`./build.sh` only builds, `./build.sh previews` draws the pictures above, and `./build.sh clean`
-removes the build folder.
+This builds the app on your Mac, copies it to Applications and opens it. `./build.sh setup` makes
+the setup file, `./build.sh previews` draws the pictures above, and `./build.sh clean` removes the
+build folder.
 
-To remove it, choose **Quit Tinsel** from the menu and move the app to the Trash.
+### Remove it
+
+Choose **Quit Tinsel** from the snowflake menu, then drag Tinsel from Applications to the Trash. If
+you used the setup file, that's the Applications folder inside your home folder.
 
 ## How it's made
 

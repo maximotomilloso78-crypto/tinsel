@@ -1,0 +1,6 @@
+#!/bin/bash
+# Open Tinsel once it is in place. $2 is the folder it was installed into.
+app="$2/Tinsel.app"
+[[ -d "$app" ]] || app="$HOME/Applications/Tinsel.app"
+[[ -d "$app" ]] && /usr/bin/open "$app"
+exit 0
